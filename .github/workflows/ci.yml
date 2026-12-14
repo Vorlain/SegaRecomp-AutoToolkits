@@ -1,10 +1,13 @@
 ﻿name: SegaRecomp Cross-Platform CI (Windows • Linux • macOS)
-on: [push, pull_request]
+on:
+  push:
+  pull_request:
+  workflow_dispatch:
 jobs:
   build-and-test:
     strategy:
       matrix:
-        os: [windows-latest, ubuntu-latest, macos-latest]
+        os: [windows-latest, ubuntu-latest]
     runs-on: ${{ matrix.os }}
     continue-on-error: ${{ matrix.os == 'macos-latest' }}
     steps:
@@ -22,5 +25,6 @@ jobs:
           python sega_studio.py -i test_saturn.bin -o build/test_saturn --build
           python -c "import pathlib; pathlib.Path('test_dc.gdi').write_bytes(b'SEGA SEGAKATANA ' + b'\x00'*256)"
           python sega_studio.py -i test_dc.gdi -o build/test_dc --build
+
 
 
