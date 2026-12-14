@@ -1,0 +1,16 @@
+﻿<?xml version="1.0" encoding="utf-8"?>
+<Project ToolsVersion="17.0" xmlns="http://schemas.microsoft.com/developer/msbuild/2003">
+  <ItemGroup>
+    <ClCompile Include="D:\SegaRecomp-AutoToolkits\_local_tests\out_sms\src\main.cpp">
+      <Filter>Source Files</Filter>
+    </ClCompile>
+  </ItemGroup>
+  <ItemGroup>
+    <CustomBuild Include="D:\SegaRecomp-AutoToolkits\_local_tests\out_sms\CMakeLists.txt" />
+  </ItemGroup>
+  <ItemGroup>
+    <Filter Include="Source Files">
+      <UniqueIdentifier>{7651AEF3-1557-31D6-96F8-44E9E282B3FB}</UniqueIdentifier>
+    </Filter>
+  </ItemGroup>
+</Project>

@@ -1,0 +1,10 @@
+^D:\SEGARECOMP-AUTOTOOLKITS\_LOCAL_TESTS\OUT_32X\BUILD\CMAKEFILES\2C0227908743056C7B10BA71C342FE15\GENERATE.STAMP.RULE
+setlocal
+"C:\Program Files\CMake\bin\cmake.exe" -SD:/SegaRecomp-AutoToolkits/_local_tests/out_32x -BD:/SegaRecomp-AutoToolkits/_local_tests/out_32x/build --check-stamp-list CMakeFiles/generate.stamp.list --vs-solution-file D:/SegaRecomp-AutoToolkits/_local_tests/out_32x/build/test_Sega16_32XRecomp.sln
+if %errorlevel% neq 0 goto :cmEnd
+:cmEnd
+endlocal & call :cmErrorLevel %errorlevel% & goto :cmDone
+:cmErrorLevel
+exit /b %1
+:cmDone
+if %errorlevel% neq 0 goto :VCEnd

@@ -1,0 +1,13 @@
+﻿<?xml version="1.0" encoding="utf-8"?>
+<Project ToolsVersion="17.0" xmlns="http://schemas.microsoft.com/developer/msbuild/2003">
+  <ItemGroup>
+    <CustomBuild Include="D:\SegaRecomp-AutoToolkits\_local_tests\out_dc_full\build\CMakeFiles\26c7d050dc0bdf584b8273a3a6a3285f\generate.stamp.rule">
+      <Filter>CMake Rules</Filter>
+    </CustomBuild>
+  </ItemGroup>
+  <ItemGroup>
+    <Filter Include="CMake Rules">
+      <UniqueIdentifier>{BC71FBCA-8A2B-3A5B-A2D1-EB832236B30B}</UniqueIdentifier>
+    </Filter>
+  </ItemGroup>
+</Project>

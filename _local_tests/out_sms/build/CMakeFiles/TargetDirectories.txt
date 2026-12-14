@@ -1,0 +1,3 @@
+D:/SegaRecomp-AutoToolkits/_local_tests/out_sms/build/CMakeFiles/test_Sega8Recomp.dir
+D:/SegaRecomp-AutoToolkits/_local_tests/out_sms/build/CMakeFiles/ALL_BUILD.dir
+D:/SegaRecomp-AutoToolkits/_local_tests/out_sms/build/CMakeFiles/ZERO_CHECK.dir

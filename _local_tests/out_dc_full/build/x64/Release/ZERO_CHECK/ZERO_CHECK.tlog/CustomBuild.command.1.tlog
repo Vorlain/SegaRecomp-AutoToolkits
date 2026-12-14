@@ -1,0 +1,10 @@
+^D:\SEGARECOMP-AUTOTOOLKITS\_LOCAL_TESTS\OUT_DC_FULL\BUILD\CMAKEFILES\26C7D050DC0BDF584B8273A3A6A3285F\GENERATE.STAMP.RULE
+setlocal
+"C:\Program Files\CMake\bin\cmake.exe" -SD:/SegaRecomp-AutoToolkits/_local_tests/out_dc_full -BD:/SegaRecomp-AutoToolkits/_local_tests/out_dc_full/build --check-stamp-list CMakeFiles/generate.stamp.list --vs-solution-file D:/SegaRecomp-AutoToolkits/_local_tests/out_dc_full/build/test_dc_DreamcastRecomp.sln
+if %errorlevel% neq 0 goto :cmEnd
+:cmEnd
+endlocal & call :cmErrorLevel %errorlevel% & goto :cmDone
+:cmErrorLevel
+exit /b %1
+:cmDone
+if %errorlevel% neq 0 goto :VCEnd

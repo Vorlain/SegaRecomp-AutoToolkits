@@ -1,0 +1,3 @@
+D:/SegaRecomp-AutoToolkits/_local_tests/out_dc/build/CMakeFiles/test_dc_DreamcastRecomp.dir
+D:/SegaRecomp-AutoToolkits/_local_tests/out_dc/build/CMakeFiles/ALL_BUILD.dir
+D:/SegaRecomp-AutoToolkits/_local_tests/out_dc/build/CMakeFiles/ZERO_CHECK.dir

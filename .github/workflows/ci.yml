@@ -1,0 +1,23 @@
+﻿name: SegaRecomp Cross-Platform CI (Windows • Linux • macOS)
+on: [push, pull_request]
+jobs:
+  build-and-test:
+    strategy:
+      matrix:
+        os: [windows-latest, ubuntu-latest, macos-latest]
+    runs-on: ${{ matrix.os }}
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-python@v5
+        with:
+          python-version: '3.11'
+      - name: End-to-End Build Test (Master System, Genesis/32X, Saturn, Dreamcast)
+        run: |
+          python -c "import pathlib; pathlib.Path('test.sms').write_bytes(b'\x00'*1024)"
+          python sega_studio.py -i test.sms -o build/test_sms --build
+          python -c "import pathlib; pathlib.Path('test.32x').write_bytes(b'\x00'*256 + b'SEGA GENESIS' + b'\x00'*256)"
+          python sega_studio.py -i test.32x -o build/test_32x --build
+          python -c "import pathlib; pathlib.Path('test_saturn.bin').write_bytes(b'SEGA SEGASATURN ' + b'\x00'*256)"
+          python sega_studio.py -i test_saturn.bin -o build/test_saturn --build
+          python -c "import pathlib; pathlib.Path('test_dc.gdi').write_bytes(b'SEGA SEGAKATANA ' + b'\x00'*256)"
+          python sega_studio.py -i test_dc.gdi -o build/test_dc --build

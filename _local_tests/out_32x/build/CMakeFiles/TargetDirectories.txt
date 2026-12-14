@@ -1,0 +1,3 @@
+D:/SegaRecomp-AutoToolkits/_local_tests/out_32x/build/CMakeFiles/test_Sega16_32XRecomp.dir
+D:/SegaRecomp-AutoToolkits/_local_tests/out_32x/build/CMakeFiles/ALL_BUILD.dir
+D:/SegaRecomp-AutoToolkits/_local_tests/out_32x/build/CMakeFiles/ZERO_CHECK.dir

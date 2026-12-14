@@ -1,0 +1,3 @@
+D:/SegaRecomp-AutoToolkits/_local_tests/out_saturn/build/CMakeFiles/test_saturn_SaturnRecomp.dir
+D:/SegaRecomp-AutoToolkits/_local_tests/out_saturn/build/CMakeFiles/ALL_BUILD.dir
+D:/SegaRecomp-AutoToolkits/_local_tests/out_saturn/build/CMakeFiles/ZERO_CHECK.dir
