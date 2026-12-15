@@ -21,6 +21,8 @@ struct SegaHiddAttributes {
 
 using SegaHidD_GetHidGuid_t = void(__stdcall*)(GUID*);
 using SegaHidD_GetAttributes_t = BOOLEAN(__stdcall*)(HANDLE, SegaHiddAttributes*);
+#else
+#include <SDL.h>
 #endif
 
 enum class SegaHardwarePad : uint8_t {
@@ -72,7 +74,6 @@ public:
             SegaHiddAttributes attr{};
             attr.Size = sizeof(SegaHiddAttributes);
             if (get_attr(h, &attr)) {
-                // Sega (0x0CA3), Retro-Bit / 8BitDo Sega USB (0x2DC8 / 0x0079), Raphnet Dreamcast (0x289B)
                 if (attr.VendorID == 0x0CA3 || attr.VendorID == 0x2DC8 || attr.VendorID == 0x289B) {
                     active_hw_ = (attr.VendorID == 0x289B) ? SegaHardwarePad::Dreamcast_Controller_Adapter : SegaHardwarePad::Sega_Saturn_3D_Pad;
                     CloseHandle(h);
@@ -83,6 +84,15 @@ public:
             CloseHandle(h);
         }
         SetupDiDestroyDeviceInfoList(info);
+#else
+        if (SDL_WasInit(SDL_INIT_GAMECONTROLLER) == 0) SDL_InitSubSystem(SDL_INIT_GAMECONTROLLER);
+        for (int j = 0; j < SDL_NumJoysticks(); ++j) {
+            uint16_t vid = SDL_JoystickGetDeviceVendor(j);
+            if (vid == 0x0CA3 || vid == 0x2DC8 || vid == 0x289B) {
+                active_hw_ = (vid == 0x289B) ? SegaHardwarePad::Dreamcast_Controller_Adapter : SegaHardwarePad::Sega_Saturn_3D_Pad;
+                return true;
+            }
+        }
 #endif
         return false;
     }
@@ -98,17 +108,16 @@ public:
                 if (active_hw_ == SegaHardwarePad::None) active_hw_ = SegaHardwarePad::XInput_Fallback;
                 uint32_t b = 0;
                 WORD w = xs.Gamepad.wButtons;
-                // 6-Button Sega layout mapping: A=X, B=A, C=B, X=LB, Y=Y, Z=RB, L=LT, R=RT
-                if (w & XINPUT_GAMEPAD_X) b |= (1u << 0); // A
-                if (w & XINPUT_GAMEPAD_A) b |= (1u << 1); // B
-                if (w & XINPUT_GAMEPAD_B) b |= (1u << 2); // C
-                if (w & XINPUT_GAMEPAD_LEFT_SHOULDER) b |= (1u << 3);  // X
-                if (w & XINPUT_GAMEPAD_Y) b |= (1u << 4);              // Y
-                if (w & XINPUT_GAMEPAD_RIGHT_SHOULDER) b |= (1u << 5); // Z
-                if (xs.Gamepad.bLeftTrigger > 40) b |= (1u << 6);      // L
-                if (xs.Gamepad.bRightTrigger > 40) b |= (1u << 7);     // R
-                if (w & XINPUT_GAMEPAD_START) b |= (1u << 8);          // Start
-                if (w & XINPUT_GAMEPAD_BACK) b |= (1u << 9);           // Mode
+                if (w & XINPUT_GAMEPAD_X) b |= (1u << 0);
+                if (w & XINPUT_GAMEPAD_A) b |= (1u << 1);
+                if (w & XINPUT_GAMEPAD_B) b |= (1u << 2);
+                if (w & XINPUT_GAMEPAD_LEFT_SHOULDER) b |= (1u << 3);
+                if (w & XINPUT_GAMEPAD_Y) b |= (1u << 4);
+                if (w & XINPUT_GAMEPAD_RIGHT_SHOULDER) b |= (1u << 5);
+                if (xs.Gamepad.bLeftTrigger > 40) b |= (1u << 6);
+                if (xs.Gamepad.bRightTrigger > 40) b |= (1u << 7);
+                if (w & XINPUT_GAMEPAD_START) b |= (1u << 8);
+                if (w & XINPUT_GAMEPAD_BACK) b |= (1u << 9);
                 if (w & XINPUT_GAMEPAD_DPAD_UP) b |= (1u << 10);
                 if (w & XINPUT_GAMEPAD_DPAD_DOWN) b |= (1u << 11);
                 if (w & XINPUT_GAMEPAD_DPAD_LEFT) b |= (1u << 12);
@@ -118,14 +127,48 @@ public:
                 p.ly = norm_axis(xs.Gamepad.sThumbLY, XINPUT_GAMEPAD_LEFT_THUMB_DEADZONE);
                 p.analog_l = static_cast<float>(xs.Gamepad.bLeftTrigger) / 255.0f;
                 p.analog_r = static_cast<float>(xs.Gamepad.bRightTrigger) / 255.0f;
-
-                // Puru-Puru / Jump Pack vibration
                 XINPUT_VIBRATION vib{static_cast<WORD>(p.purupuru_rumble * 257), static_cast<WORD>(p.purupuru_rumble * 257)};
                 XInputSetState(i, &vib);
             } else {
                 pads_[i].connected = false;
             }
         }
+#else
+        if (SDL_WasInit(SDL_INIT_GAMECONTROLLER) == 0) SDL_InitSubSystem(SDL_INIT_GAMECONTROLLER);
+        int pad_idx = 0;
+        for (int j = 0; j < SDL_NumJoysticks() && pad_idx < 4; ++j) {
+            if (!SDL_IsGameController(j)) continue;
+            SDL_GameController* gc = SDL_GameControllerOpen(j);
+            if (!gc) continue;
+            auto& p = pads_[pad_idx++];
+            p.connected = true;
+            if (active_hw_ == SegaHardwarePad::None) active_hw_ = SegaHardwarePad::XInput_Fallback;
+            uint32_t b = 0;
+            if (SDL_GameControllerGetButton(gc, SDL_CONTROLLER_BUTTON_X)) b |= (1u << 0);
+            if (SDL_GameControllerGetButton(gc, SDL_CONTROLLER_BUTTON_A)) b |= (1u << 1);
+            if (SDL_GameControllerGetButton(gc, SDL_CONTROLLER_BUTTON_B)) b |= (1u << 2);
+            if (SDL_GameControllerGetButton(gc, SDL_CONTROLLER_BUTTON_LEFTSHOULDER)) b |= (1u << 3);
+            if (SDL_GameControllerGetButton(gc, SDL_CONTROLLER_BUTTON_Y)) b |= (1u << 4);
+            if (SDL_GameControllerGetButton(gc, SDL_CONTROLLER_BUTTON_RIGHTSHOULDER)) b |= (1u << 5);
+            int16_t lt = SDL_GameControllerGetAxis(gc, SDL_CONTROLLER_AXIS_TRIGGERLEFT);
+            int16_t rt = SDL_GameControllerGetAxis(gc, SDL_CONTROLLER_AXIS_TRIGGERRIGHT);
+            if (lt > 5000) b |= (1u << 6);
+            if (rt > 5000) b |= (1u << 7);
+            if (SDL_GameControllerGetButton(gc, SDL_CONTROLLER_BUTTON_START)) b |= (1u << 8);
+            if (SDL_GameControllerGetButton(gc, SDL_CONTROLLER_BUTTON_BACK)) b |= (1u << 9);
+            if (SDL_GameControllerGetButton(gc, SDL_CONTROLLER_BUTTON_DPAD_UP)) b |= (1u << 10);
+            if (SDL_GameControllerGetButton(gc, SDL_CONTROLLER_BUTTON_DPAD_DOWN)) b |= (1u << 11);
+            if (SDL_GameControllerGetButton(gc, SDL_CONTROLLER_BUTTON_DPAD_LEFT)) b |= (1u << 12);
+            if (SDL_GameControllerGetButton(gc, SDL_CONTROLLER_BUTTON_DPAD_RIGHT)) b |= (1u << 13);
+            p.buttons = b;
+            p.lx = norm_axis(SDL_GameControllerGetAxis(gc, SDL_CONTROLLER_AXIS_LEFTX), 7849);
+            p.ly = norm_axis(SDL_GameControllerGetAxis(gc, SDL_CONTROLLER_AXIS_LEFTY), 7849);
+            p.analog_l = static_cast<float>(lt) / 32767.0f;
+            p.analog_r = static_cast<float>(rt) / 32767.0f;
+            SDL_GameControllerRumble(gc, static_cast<uint16_t>(p.purupuru_rumble * 257),
+                                     static_cast<uint16_t>(p.purupuru_rumble * 257), 50);
+        }
+        for (; pad_idx < 4; ++pad_idx) pads_[pad_idx].connected = false;
 #endif
     }
 
