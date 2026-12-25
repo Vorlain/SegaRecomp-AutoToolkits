@@ -1,3 +1,5 @@
+[![PayPal](https://shields.io)](https://paypal.me/DurstTerr)
+
 ﻿# SegaRecomp-AutoToolkits (Master System • Game Gear • Genesis • Sega CD • 32X • Saturn • Dreamcast)
 
 A cross-platform (**Windows • Linux • macOS Intel & Apple Silicon**) C++20 and Python static recompilation monorepo covering **all Sega consoles & handhelds** under one universal auto-detect launcher (`SegaStudio`).
@@ -38,6 +40,3 @@ All toolkits, hub launchers, and host runtimes support **macOS** natively alongs
    chmod +x **/*.command
    python3 <toolkit>.py -i <input_rom_or_iso> -o <output_dir> --build
    ```
-
-## Support
-[![PayPal](https://shields.io)](https://paypal.me/DurstTerr)
